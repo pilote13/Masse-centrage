@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Masse &amp; centrage – Aéroclub</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f6f8;--card:#fff;--tx:#14202b;--mu:#5d6b78;--bd:#d6dce3;--ac:#1f5fae;--ok:#17744a;--okb:#dff2e6;--ko:#b8302a;--kob:#fbe3e1;--env:rgba(31,95,174,.13)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11161b;--card:#1a2129;--tx:#e8edf2;--mu:#9aa8b5;--bd:#2e3944;--ac:#6aa9ec;--ok:#5fcf91;--okb:#163a2a;--ko:#ff8a82;--kob:#40201e;--env:rgba(106,169,236,.16)}}
+:root[data-theme="dark"]{--bg:#11161b;--card:#1a2129;--tx:#e8edf2;--mu:#9aa8b5;--bd:#2e3944;--ac:#6aa9ec;--ok:#5fcf91;--okb:#163a2a;--ko:#ff8a82;--kob:#40201e;--env:rgba(106,169,236,.16)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:780px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 2px}h2{font-size:16px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin:12px 0}
+.mu{color:var(--mu)}small{display:block;color:var(--mu);font-size:12px}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px;width:100%}
+textarea{min-height:96px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:8px 12px;cursor:pointer}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac)}button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.r{display:grid;grid-template-columns:1fr 110px 24px;gap:8px;align-items:center;margin:6px 0}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.g2 label,label.b{display:block;font-size:13px;color:var(--mu)}label.b{margin-top:10px}
+.v{padding:12px;border-radius:10px;font-weight:600;margin-bottom:10px}
+.ok{background:var(--okb);color:var(--ok)}.ko{background:var(--kob);color:var(--ko)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}td,th{padding:6px 4px;border-bottom:1px solid var(--bd);text-align:right}td:first-child,th:first-child{text-align:left}
+.ck{list-style:none;padding:0;margin:10px 0}.ck li{padding:3px 0}.ck li:before{content:"✔ ";color:var(--ok)}.ck li.x{color:var(--ko);font-weight:600}.ck li.x:before{content:"✖ ";color:var(--ko)}
+svg{width:100%;height:auto;display:block;margin-top:8px}
+.gr{stroke:var(--bd);stroke-width:1}.tx{fill:var(--mu);font-size:11px}.tx.b{fill:var(--tx);font-weight:600;font-size:12px}
+.en{fill:var(--env);stroke:var(--ac);stroke-width:2}.ln{stroke:var(--mu);stroke-dasharray:4 3}
+.po{fill:var(--ok);stroke:var(--card);stroke-width:2}.pk{fill:var(--ko);stroke:var(--card);stroke-width:2}
+.tbl{overflow-x:auto}
+[hidden]{display:none!important}
+.warn{display:flex;gap:14px;align-items:center;margin:18px 0}.warn svg{flex:none;width:84px;height:auto}.warn p{margin:0;font-size:13px;font-weight:700;color:var(--tx)}
+@media print{button,details,#ed,.row{display:none!important}body{background:#fff}}
+</style></head><body><main>
+<h1>Masse &amp; centrage</h1>
+<p class="mu">Devis de masse et centrage des avions du club, carburant intégré.</p>
+
+<section class="card">
+<label class="mu" for="sel">Avion</label><select id="sel"></select>
+<p id="meta" class="mu" style="margin:8px 0 0"></p>
+<div class="row"><button id="bNew">+ Nouvel avion</button><button id="bEdit">Modifier</button><button id="bDel">Supprimer</button></div>
+</section>
+
+<section class="card" id="ed" hidden>
+<h2 id="edT"></h2>
+<div class="g2">
+<label>Nom / immatriculation<input id="eN"></label>
+<label>Date de pesée<input id="eW" placeholder="jj/mm/aaaa"></label>
+<label>Masse à vide (kg)<input id="eM" inputmode="decimal"></label>
+<label>Bras à vide (m)<input id="eA" inputmode="decimal"></label>
+<label>Masse max décollage (kg)<input id="eMT" inputmode="decimal"></label>
+<label>Masse max atterrissage (kg)<input id="eML" inputmode="decimal"></label>
+<label>Densité carburant (kg/L)<input id="eD" inputmode="decimal"></label>
+<label>Consommation (L/h)<input id="eC" inputmode="decimal"></label>
+<label>Carburant inutilisable (L)<input id="eU" inputmode="decimal"></label>
+<label>Conso. roulage à 1500 tr/min (L/h)<input id="eG" inputmode="decimal" placeholder="vide = 60 % de la conso."></label>
+</div>
+<label class="b">Places et bagages, une ligne chacun : libellé ; bras (m) ; max en kg (facultatif)<textarea id="eL" placeholder="CDB ; 0.41&#10;Passager ; 1.19&#10;Bagages ; 1.9 ; 40"></textarea></label>
+<label class="b">Réservoirs, dans l’ordre de consommation : libellé ; bras (m) ; capacité (L)<textarea id="eT" placeholder="Principal ; 1.12 ; 110"></textarea></label>
+<label class="b">Enveloppe de centrage (polygone, points dans l’ordre) : bras (m) ; masse (kg)<textarea id="eE" placeholder="0.205 ; 562&#10;0.205 ; 750&#10;0.428 ; 900&#10;0.564 ; 900&#10;0.564 ; 562"></textarea></label>
+<p id="eR" class="ko" style="padding:8px;border-radius:8px" hidden></p>
+<div class="row"><button class="p" id="eS">Enregistrer</button><button id="eX">Annuler</button></div>
+</section>
+
+<section class="card"><h2>1 · Vol</h2>
+<div class="g2">
+<label>Durée du vol (min)<input type="number" inputmode="decimal" min="0" step="any" id="dur" data-k="dur"></label>
+<label>Aérodromes sur le parcours<input type="number" inputmode="numeric" min="0" step="1" id="nav" data-k="nav"></label>
+<label>Vol de<select id="night" data-k="night"><option value="0">Jour (réserve 30 min)</option><option value="1">Nuit (réserve 45 min)</option></select></label>
+</div></section>
+
+<section class="card"><h2>2 · Charges</h2><div id="loads"></div></section>
+
+<section class="card"><h2>3 · Carburant embarqué</h2><div id="tanks"></div>
+<div class="row"><button id="bBlk">Au bloc minimum</button><button id="bFull">Pleins</button></div></section>
+
+<section class="card" id="res"></section>
+<section class="card" id="pf" hidden><h2>5 · Performances (décollage et atterrissage)</h2>
+<p class="mu" style="margin-top:0">Abaques du manuel de vol (décollage : volets 1 cran, plein gaz ; atterrissage : volets 2e cran, gaz réduits). Les masses utilisées sont celles du décollage et de l’atterrissage calculées plus haut.</p>
+<div class="g2">
+<label>Altitude du terrain (ft)<input type="number" inputmode="decimal" step="any" id="alt" data-k="alt"></label>
+<label>QNH (hPa)<input type="number" inputmode="decimal" step="any" id="qnh" data-k="qnh"></label>
+<label>Température (°C)<input type="number" step="any" id="tmp" data-k="tmp"></label>
+<label>Vent de face (+) ou arrière (−), kt<input type="number" step="any" id="wnd" data-k="wnd"></label>
+<label>Piste<select id="rwy" data-k="rwy"><option value="0">En dur</option><option value="1">En herbe</option></select></label>
+<label>État de la piste<select id="wet" data-k="wet"><option value="0">Sèche</option><option value="1">Mouillée</option></select></label>
+<label id="brkL" hidden>Freinage à l’atterrissage<select id="brk" data-k="brk"><option value="0">Modéré (dur ou herbe)</option><option value="1">Sans frein (herbe)</option></select></label>
+</div><h3 style="font-size:15px;margin:14px 0 4px">Décollage</h3><div id="pfr"></div>
+<h3 style="font-size:15px;margin:14px 0 4px">Atterrissage</h3><div id="pfl"></div></section>
+<div class="row"><button class="p" id="bPdf">Enregistrer le devis en PDF</button><button id="bClr">Nouveau devis (vider cet avion)</button></div>
+<p id="pm" class="ko" style="border-radius:8px;padding:0 8px"></p>
+
+<details class="card"><summary>Gérer la flotte (sauvegarde, restauration)</summary>
+<p class="mu">La flotte est enregistrée dans ce navigateur. Pour la garder ou la déplacer sur un autre appareil, exporte-la puis colle le texte à l’import.</p>
+<textarea id="io" placeholder="Texte de la flotte (JSON)"></textarea>
+<div class="row"><button id="bExp">Exporter</button><button id="bImp">Importer</button><button id="bRst">Restaurer les avions d’origine</button></div>
+<p id="fm" class="mu"></p></details>
+
+<div class="warn"><svg viewBox="0 0 130 116" role="img" aria-label="Attention"><path d="M65 8 L123 108 H7 Z" fill="#d9262c" stroke="#d9262c" stroke-width="8" stroke-linejoin="round"/><rect x="60" y="34" width="10" height="36" rx="5" fill="#fff"/><circle cx="65" cy="80" r="5.5" fill="#fff"/><text x="65" y="100" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" fill="#fff">ATTENTION</text></svg><p>Aide à la préparation, calculée à partir des manuels de vol et des fiches de pesée. Vérifie toujours avec le manuel de vol et la dernière pesée : le pilote reste responsable du devis.</p></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const F0=[
+{"id":"bvcy","n":"DR400/120 – F-BVCY","w":"12/06/2015","m":562,"a":0.3591,"L":[["CDB",0.41],["Copilote",0.41],["Passager 1",1.19],["Passager 2",1.19],["Bagages",1.9,40]],"T":[["Principal",1.12,110],["Secondaire",1.61,50]],"u":10,"d":0.72,"c":30,"mt":900,"ml":900,"E":[[0.205,562],[0.205,750],[0.428,900],[0.564,900],[0.564,562]]},
+{"id":"gykx","n":"DR400/120 – F-GYKX","w":"25/02/2021","m":567.8,"a":0.358,"mt":900,"ml":900,"d":0.72,"c":30,"u":10,"r":0,"L":[["CDB",0.41],["Copilote",0.41],["Passager 1",1.19],["Passager 2",1.19],["Bagages",1.9,40]],"T":[["Principal",1.12,110],["Secondaire",1.61,50]],"E":[[0.205,567.8],[0.205,750],[0.428,900],[0.564,900],[0.564,567.8]]},
+{"id":"haix","n":"DR400/180 – F-HAIX","w":"19/06/2014","m":640,"a":0.317,"mt":1100,"ml":1045,"d":0.72,"c":38,"u":10,"r":0,"L":[["CDB",0.41],["Copilote",0.41],["Passager 1",1.19],["Passager 2",1.19],["Bagages",1.9,40]],"T":[["Principal",1.12,110],["Secondaire",1.61,50],["Aile droite",0.1,40],["Aile gauche",0.1,40]],"E":[[0.205,640],[0.205,750],[0.428,1100],[0.564,1100],[0.564,640]]}
+];
+const K="mc_flotte_v1",$=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const num=v=>{const n=parseFloat(String(v).replace(",","."));return isNaN(n)?0:n};
+const f=(x,d=1)=>x.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const clone=o=>JSON.parse(JSON.stringify(o));
+function loadFleet(){try{const j=JSON.parse(localStorage.getItem(K));if(Array.isArray(j)&&j.length)return j}catch(e){}return clone(F0)}
+function save(){try{localStorage.setItem(K,JSON.stringify(fleet))}catch(e){}}
+const V={dur:60,nav:1,night:0,alt:0,qnh:1013,tmp:15,wnd:0,rwy:0,wet:0,brk:0};
+let fleet=loadFleet(),cur=fleet[0].id,S={},edit=null,armed=0,tm=0;
+try{const q=JSON.parse(localStorage.getItem('mc_devis_v1'));if(q){Object.assign(V,q.V||{});S=q.S||{};if(fleet.some(a=>a.id===q.cur))cur=q.cur}}catch(e){}
+const get=()=>fleet.find(a=>a.id===cur)||fleet[0];
+function fill(A,s,tot){let r=tot;s.fuel=A.T.map(t=>{const x=Math.max(0,Math.min(r,t[2]));r-=x;return Math.round(x*10)/10})}
+function st(A){if(!S[A.id]||S[A.id].load.length!==A.L.length||S[A.id].fuel.length!==A.T.length){const s={load:A.L.map((_,i)=>i?0:80),fuel:A.T.map(()=>0)};S[A.id]=s;fill(A,s,Math.ceil(calc(A,s).block+A.u))}return S[A.id]}
+const pt=(m,mo)=>({m,mo,a:m?mo/m:0});
+function calc(A,s){
+ const cpm=A.c/60,trip=V.dur*cpm,proc=V.nav*10*cpm,taxi=10*(A.r||A.c*.6)/60,res=(V.night?45:30)*cpm,burn=trip+proc+taxi,block=burn+res;
+ let m=A.m,mo=A.m*A.a;
+ A.L.forEach((l,i)=>{const k=s.load[i]||0;m+=k;mo+=k*l[1]});
+ let fm=0,fmo=0;A.T.forEach((t,i)=>{const k=(s.fuel[i]||0)*A.d;fm+=k;fmo+=k*t[1]});
+ let rem=burn,lm=0,lmo=0;
+ A.T.forEach((t,i)=>{const q=s.fuel[i]||0,u=Math.min(rem,q);rem-=u;const k=(q-u)*A.d;lm+=k;lmo+=k*t[1]});
+ const L=s.fuel.reduce((a,b)=>a+(b||0),0);
+ return{cpm,trip,proc,taxi,res,burn,block,L,to:pt(m+fm,mo+fmo),ld:pt(m+lm,mo+lmo)};
+}
+function inPoly(x,y,P){
+ let c=false;
+ for(let i=0,j=P.length-1;i<P.length;j=i++){
+  const xi=P[i][0],yi=P[i][1],xj=P[j][0],yj=P[j][1],e=1e-9;
+  if(Math.abs((xj-xi)*(y-yi)-(yj-yi)*(x-xi))<e&&x>=Math.min(xi,xj)-e&&x<=Math.max(xi,xj)+e&&y>=Math.min(yi,yj)-e&&y<=Math.max(yi,yj)+e)return true;
+  if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c;
+ }
+ return c;
+}
+function checks(A,s,r){
+ const o=[],add=(ok,t)=>o.push({ok,t}),i1=inPoly(r.to.a,r.to.m,A.E),i2=inPoly(r.ld.a,r.ld.m,A.E);
+ add(r.to.m<=A.mt+1e-9,`Masse au décollage : ${f(r.to.m)} kg (max ${f(A.mt,0)} kg)`);
+ add(r.ld.m<=A.ml+1e-9,`Masse à l’atterrissage : ${f(r.ld.m)} kg (max ${f(A.ml,0)} kg)`);
+ add(i1,`Centrage au décollage : ${f(r.to.a,3)} m, ${i1?"dans":"HORS de"} l’enveloppe`);
+ add(i2,`Centrage à l’atterrissage : ${f(r.ld.a,3)} m, ${i2?"dans":"HORS de"} l’enveloppe`);
+ add(r.L-A.u>=r.block-1e-9,`Carburant : ${f(r.L)} L embarqués pour ${f(r.block)} L nécessaires au bloc${A.u?` (+ ${f(A.u,0)} L inutilisables)`:""}`);
+ A.T.forEach((t,i)=>{if((s.fuel[i]||0)>t[2]+1e-9)add(false,`${t[0]} : ${f(s.fuel[i])} L dépasse la capacité (${f(t[2],0)} L)`)});
+ A.L.forEach((l,i)=>{if(l[2]&&(s.load[i]||0)>l[2]+1e-9)add(false,`${l[0]} : ${f(s.load[i])} kg dépasse le maximum (${f(l[2],0)} kg)`)});
+ return o;
+}
+function chart(A,r){
+ const W=560,H=380,l=58,rr=14,t=14,b=46,P=A.E;
+ const xs=[...P.map(e=>e[0]),r.to.a,r.ld.a],ys=[...P.map(e=>e[1]),r.to.m,r.ld.m];
+ let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const dx=(x1-x0)*.1||.1,dy=(y1-y0)*.1||10;x0-=dx;x1+=dx;y0-=dy;y1+=dy;
+ const X=v=>Math.round((l+(v-x0)/(x1-x0)*(W-l-rr))*10)/10,Y=v=>Math.round((H-b-(v-y0)/(y1-y0)*(H-t-b))*10)/10;
+ let g="";
+ for(let i=0;i<=5;i++){const xv=x0+(x1-x0)*i/5,yv=y0+(y1-y0)*i/5;
+  g+=`<line class="gr" x1="${X(xv)}" x2="${X(xv)}" y1="${t}" y2="${H-b}"/><text class="tx" x="${X(xv)}" y="${H-b+15}" text-anchor="middle">${f(xv,2)}</text>`;
+  g+=`<line class="gr" x1="${l}" x2="${W-rr}" y1="${Y(yv)}" y2="${Y(yv)}"/><text class="tx" x="${l-6}" y="${Y(yv)+4}" text-anchor="end">${f(yv,0)}</text>`}
+ const poly=P.map(e=>X(e[0])+","+Y(e[1])).join(" ");
+ const dot=(p,ok,lab)=>`<circle cx="${X(p.a)}" cy="${Y(p.m)}" r="6" class="${ok?"po":"pk"}"/><text class="tx b" x="${X(p.a)+10}" y="${Y(p.m)+4}">${lab}</text>`;
+ const o1=inPoly(r.to.a,r.to.m,P)&&r.to.m<=A.mt,o2=inPoly(r.ld.a,r.ld.m,P)&&r.ld.m<=A.ml;
+ return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Enveloppe de centrage, masse en fonction du bras de levier">${g}<polygon class="en" points="${poly}"/><line class="ln" x1="${X(r.to.a)}" y1="${Y(r.to.m)}" x2="${X(r.ld.a)}" y2="${Y(r.ld.m)}"/>${dot(r.ld,o2,"Att.")}${dot(r.to,o1,"Déc.")}<text class="tx" x="${(l+W-rr)/2}" y="${H-6}" text-anchor="middle">Bras de levier (m)</text><text class="tx" transform="translate(13 ${(t+H-b)/2}) rotate(-90)" text-anchor="middle">Masse (kg)</text></svg>`;
+}
+function update(){
+ const A=get(),s=st(A),r=calc(A,s),c=checks(A,s,r),ok=c.every(x=>x.ok);
+ try{localStorage.setItem('mc_devis_v1',JSON.stringify({cur,V,S}))}catch(e){}
+ perfUpd(A,r);perfLd(A,r);
+ const q1=Math.max(0,r.L-A.u-r.taxi-r.proc),q2=Math.max(0,q1-r.res),hm=q=>{const m=Math.round(r.cpm?q/r.cpm:0);return Math.floor(m/60)+" h "+(m%60)+" min ("+f(q)+" L)"};
+ $("#res").innerHTML=`<h2>4 · Résultat</h2><div class="v ${ok?"ok":"ko"}">${ok?"✔ Devis conforme : tous les indicateurs sont au vert":"✖ Devis NON conforme : corrige les points en rouge avant le vol"}</div>
+<div class="tbl"><table><tr><th></th><th>Masse (kg)</th><th>Bras (m)</th><th>Moment (m·kg)</th></tr>
+<tr><td>Avion vide</td><td>${f(A.m)}</td><td>${f(A.a,3)}</td><td>${f(A.m*A.a)}</td></tr>
+<tr><td>Décollage</td><td>${f(r.to.m)}</td><td>${f(r.to.a,3)}</td><td>${f(r.to.mo)}</td></tr>
+<tr><td>Atterrissage</td><td>${f(r.ld.m)}</td><td>${f(r.ld.a,3)}</td><td>${f(r.ld.mo)}</td></tr></table></div>
+<ul class="ck">${c.map(x=>`<li class="${x.ok?"":"x"}">${esc(x.t)}</li>`).join("")}</ul>
+<div class="tbl"><table><tr><th>Carburant</th><th>Litres</th></tr>
+<tr><td>Destination (${f(V.dur,0)} min)</td><td>${f(r.trip)}</td></tr>
+<tr><td>Procédures (${f(V.nav,0)} × 10 min)</td><td>${f(r.proc)}</td></tr>
+<tr><td>Roulage (10 min${A.r?`, ${A.r} L/h à 1500 tr/min`:", 60 % de la conso. croisière"})</td><td>${f(r.taxi)}</td></tr>
+<tr><td>Réserve finale (${V.night?45:30} min)</td><td>${f(r.res)}</td></tr>
+<tr><td><b>Au bloc nécessaire</b></td><td><b>${f(r.block)}</b></td></tr>
+<tr><td>Restant à l’arrivée (réserve comprise)</td><td>${hm(Math.max(0,r.L-r.burn))}</td></tr>
+<tr><td>1 · Autonomie : carburant embarqué (−) inutilisable (−) roulage (−) procédures</td><td>${hm(q1)}</td></tr>
+<tr><td>2 · Idem (−) réserve finale</td><td>${hm(q2)}</td></tr></table></div>${chart(A,r)}`;
+}
+function renderInputs(){
+ const A=get(),s=st(A);
+ $("#loads").innerHTML=A.L.map((l,i)=>`<label class="r"><span>${esc(l[0])}<small>bras ${l[1]} m${l[2]?` · max ${l[2]} kg`:""}</small></span><input type="number" inputmode="decimal" min="0" step="any" data-k="load" data-i="${i}" value="${s.load[i]}"><span>kg</span></label>`).join("");
+ $("#tanks").innerHTML=A.T.map((t,i)=>`<label class="r"><span>${esc(t[0])}<small>bras ${t[1]} m · max ${t[2]} L</small></span><input type="number" inputmode="decimal" min="0" step="any" data-k="fuel" data-i="${i}" value="${s.fuel[i]}"><span>L</span></label>`).join("");
+}
+function renderAll(){
+ const A=get();cur=A.id;
+ $("#sel").innerHTML=fleet.map(a=>`<option value="${esc(a.id)}"${a.id===cur?" selected":""}>${esc(a.n)}</option>`).join("");
+ $("#meta").textContent=`Pesée du ${A.w||"—"} · à vide ${f(A.m)} kg à ${f(A.a,3)} m · max ${f(A.mt,0)} kg au décollage, ${f(A.ml,0)} kg à l’atterrissage · ${A.c} L/h · densité ${A.d}`;
+ $("#bDel").disabled=fleet.length<2;resetDel();
+ renderInputs();update();
+}
+function resetDel(){armed=0;clearTimeout(tm);$("#bDel").textContent="Supprimer"}
+$("#dur").value=V.dur;$("#nav").value=V.nav;$("#night").value=V.night;
+$("#alt").value=V.alt;$("#qnh").value=V.qnh;$("#tmp").value=V.tmp;$("#wnd").value=V.wnd;if(V.rwy>1){V.rwy=0;V.wet=1}$("#rwy").value=V.rwy;$("#wet").value=V.wet|0;$("#brk").value=V.brk|0;
+$("#sel").onchange=e=>{cur=e.target.value;$("#ed").hidden=true;renderAll()};
+["input","change"].forEach(ev=>document.addEventListener(ev,e=>{
+ const t=e.target,k=t.dataset&&t.dataset.k;if(!k)return;
+ const s=st(get()),v=num(t.value);
+ if(k==="load")s.load[t.dataset.i]=v;else if(k==="fuel")s.fuel[t.dataset.i]=v;else V[k]=v;
+ update();
+}));
+$("#bBlk").onclick=()=>{const A=get(),s=st(A);fill(A,s,Math.ceil(calc(A,s).block+A.u));renderInputs();update()};
+$("#bFull").onclick=()=>{const A=get(),s=st(A);fill(A,s,1e9);renderInputs();update()};
+const TPL={n:"",w:"",m:"",a:"",mt:"",ml:"",d:.72,c:"",u:0,L:[],T:[],E:[]};
+function openEd(A){
+ edit=A?A.id:null;const B=A||TPL;
+ $("#edT").textContent=A?"Modifier l’avion":"Nouvel avion";
+ const m={eN:"n",eW:"w",eM:"m",eA:"a",eMT:"mt",eML:"ml",eD:"d",eC:"c",eU:"u",eG:"r"};
+ for(const k in m)$("#"+k).value=B[m[k]]??"";
+ $("#eL").value=B.L.map(l=>l.join(" ; ")).join("\n");
+ $("#eT").value=B.T.map(l=>l.join(" ; ")).join("\n");
+ $("#eE").value=B.E.map(l=>l.join(" ; ")).join("\n");
+ $("#eR").hidden=true;$("#ed").hidden=false;$("#ed").scrollIntoView({behavior:"smooth"});
+}
+const rows=t=>t.split("\n").map(r=>r.split(";").map(v=>v.trim())).filter(r=>r[0]);
+$("#bNew").onclick=()=>openEd(null);
+$("#bEdit").onclick=()=>openEd(get());
+$("#eX").onclick=()=>{$("#ed").hidden=true};
+$("#eS").onclick=()=>{
+ const bad=t=>{const e=$("#eR");e.textContent=t;e.hidden=false},n=$("#eN").value.trim();
+ const L=rows($("#eL").value),T=rows($("#eT").value),E=rows($("#eE").value);
+ const A={id:edit||"u"+Date.now(),n,w:$("#eW").value.trim(),m:num($("#eM").value),a:num($("#eA").value),mt:num($("#eMT").value),ml:num($("#eML").value),d:num($("#eD").value),c:num($("#eC").value),u:num($("#eU").value),r:num($("#eG").value)};
+ if(!A.ml)A.ml=A.mt;
+ if(!n)return bad("Indique un nom ou une immatriculation.");
+ if(!(A.m>0&&A.mt>0&&A.c>0&&A.d>0))return bad("Masse à vide, masse max décollage, consommation et densité doivent être renseignées (> 0).");
+ if(!L.length||L.some(r=>r[1]===undefined||r[1]===""))return bad("Ajoute au moins une place, chaque ligne au format : libellé ; bras.");
+ if(!T.length||T.some(r=>r[1]===undefined||num(r[2])<=0))return bad("Ajoute au moins un réservoir, chaque ligne au format : libellé ; bras ; capacité.");
+ if(E.length<3||E.some(r=>r[1]===undefined||r[1]===""))return bad("L’enveloppe demande au moins 3 points, un par ligne : bras ; masse.");
+ A.L=L.map(r=>{const o=[r[0],num(r[1])];if(r[2])o.push(num(r[2]));return o});
+ A.T=T.map(r=>[r[0],num(r[1]),num(r[2])]);
+ A.E=E.map(r=>[num(r[0]),num(r[1])]);
+ const i=fleet.findIndex(x=>x.id===A.id);
+ if(i>=0)fleet[i]=A;else fleet.push(A);
+ delete S[A.id];cur=A.id;save();$("#ed").hidden=true;renderAll();
+};
+$("#bDel").onclick=()=>{
+ if(!armed){armed=1;$("#bDel").textContent="Confirmer la suppression";tm=setTimeout(resetDel,4000);return}
+ fleet=fleet.filter(a=>a.id!==cur);delete S[cur];cur=fleet[0].id;save();$("#ed").hidden=true;renderAll();
+};
+const fm=t=>{$("#fm").textContent=t};
+$("#bExp").onclick=()=>{$("#io").value=JSON.stringify(fleet);fm("Copie ce texte pour le conserver.")};
+$("#bImp").onclick=()=>{
+ try{const j=JSON.parse($("#io").value);
+  if(!Array.isArray(j)||!j.length||!j.every(a=>a.id&&a.n&&Array.isArray(a.L)&&Array.isArray(a.T)&&Array.isArray(a.E)))throw 0;
+  fleet=j;S={};cur=fleet[0].id;save();renderAll();fm("Flotte importée.")}catch(e){fm("Texte invalide : import annulé.")}
+};
+$("#bRst").onclick=()=>{
+ let k=0;F0.forEach(a=>{if(!fleet.some(x=>x.id===a.id)){fleet.push(clone(a));k++}});
+ save();renderAll();fm(k?k+" avion(s) d’origine restauré(s).":"Tous les avions d’origine sont déjà présents.");
+};
+const PERF={haix:{a:[0,2500,5000,8000],m:[900,1100],w:[.85,.65,.55],n:'Le roulement de 1590 m à 8 000 ft par temps chaud est lu comme 590 m (coquille du tableau).',M:{900:[[[120,140,165],[250,290,340]],[[150,175,200],[310,360,415]],[[185,215,250],[385,450,520]],[[245,285,335],[505,590,695]]],1100:[[[215,250,290],[445,515,600]],[[260,305,355],[540,635,735]],[[330,385,445],[680,795,925]],[[430,505,590],[890,1050,1225]]]},L:{a:[0,4000,8000],m:[845,1045],w:[.85,.65,.55],n:'Pour 845 kg à 4 000 ft (température standard), le roulement est lu comme 230 m : la valeur en pieds du manuel correspond à 240 m, incohérente avec les autres lignes.',M:{845:[[[190,200,215],[425,450,475]],[[210,230,240],[465,495,520]],[[240,260,275],[510,545,575]]],1045:[[[230,250,270],[500,530,560]],[[260,280,300],[550,585,620]],[[295,320,340],[610,650,690]]]}}},gykx:{a:[0,4000,8000],m:[700,900],w:[.85,.65,.55],n:'Pour 900 kg au niveau de la mer et à 15 °C, le tableau fourni indique 235 m, mais le manuel DR 400-125 d’origine donne 255 m (valeurs voisines cohérentes) : 255 m est utilisé.',M:{700:[[[130,145,165],[285,315,345]],[[175,195,220],[375,415,460]],[[235,265,300],[500,560,620]]],900:[[[225,255,285],[480,535,590]],[[305,345,390],[645,720,800]],[[425,475,535],[890,1000,1125]]]},L:{a:[0,4000,8000],m:[700,900],w:[.78,.63,.52],n:'',M:{700:[[[145,155,165],[365,385,400]],[[160,175,185],[395,420,440]],[[180,195,210],[430,460,485]]],900:[[[185,200,210],[435,460,485]],[[205,225,240],[475,505,535]],[[235,250,270],[525,555,590]]]}}},bvcy:{a:[0,4000,8000],m:[700,900],w:[.78,.63,.52],n:'Manuel DR 400-125 (édition 1972) : distances lues dans les colonnes « béton » et « herbe », sans majoration d’herbe ajoutée. Ce manuel ne donne pas de correction de vent arrière : +10 % par tranche de 2 kt entamée appliqué par prudence. La dernière ligne à 8 000 ft, notée « Std −20 », est lue comme Std +20.',S:[{700:[[[130,145,165],[285,315,345]],[[175,195,220],[375,415,460]],[[235,265,300],[500,560,620]]],900:[[[225,255,285],[480,535,590]],[[305,345,390],[645,720,800]],[[425,475,535],[890,1000,1125]]]},{700:[[[165,185,215],[320,355,395]],[[230,265,300],[430,485,540]],[[330,380,440],[595,675,760]]],900:[[[315,360,410],[570,640,715]],[[460,530,615],[800,905,1025]],[[700,820,960],[1165,1350,1550]]]}],L:{a:[0,4000,8000],m:[700,900],w:[.78,.63,.52],n:'Manuel DR 400-125 (édition 1972) : colonnes « freinage modéré, piste en dur ou herbe » et « sans frein sur herbe » lues directement. Pas de correction de vent arrière dans ce manuel : +10 % par tranche de 2 kt entamée appliqué par prudence.',S:[{700:[[[145,155,165],[365,385,400]],[[160,175,185],[395,420,440]],[[180,195,210],[430,460,485]]],900:[[[185,200,210],[435,460,485]],[[205,225,240],[475,505,535]],[[235,250,270],[525,555,590]]]},{700:[[[215,230,250],[435,460,485]],[[240,260,285],[475,505,530]],[[275,290,315],[525,555,590]]],900:[[[280,300,325],[530,560,590]],[[310,335,360],[580,615,655]],[[350,375,405],[640,680,725]]]}]}}};
+function perfCalc(A,r,ld){
+const P0=PERF[A.id];if(!P0)return null;
+const P=ld?P0.L:P0,m0=P.m[0],m1=P.m[1],mm=ld?r.ld.m:r.to.m;
+const qnh=V.qnh>800?V.qnh:1013.25,zp=Math.max(0,V.alt+(1013.25-qnh)*27),dv=V.tmp-(15-1.98*zp/1000);
+const tv=(v,x)=>x<=-20?v[0]:x<=0?v[0]+(v[1]-v[0])*(x+20)/20:v[1]+(v[2]-v[1])*x/20;
+const at=(tab,k)=>{const a=P.a;if(zp>a[a.length-1])return NaN;let i=0;while(i<a.length-2&&zp>a[i+1])i++;const t=(zp-a[i])/(a[i+1]-a[i]),v0=tv(tab[i][k],dv),v1=tv(tab[i+1][k],dv);return v0+(v1-v0)*t};
+const sel=P.S?(ld?(V.brk&&V.rwy==1?1:0):(V.rwy==1?1:0)):0,MT=P.S?P.S[sel]:P.M,w=Math.min(1,Math.max(0,(mm-m0)/(m1-m0))),g=k=>at(MT[m0],k)+w*(at(MT[m1],k)-at(MT[m0],k));
+let wf;const W=P.w;if(V.wnd>=0){const h=Math.min(V.wnd,30);wf=h<=10?1+(W[0]-1)*h/10:h<=20?W[0]+(W[1]-W[0])*(h-10)/10:W[1]+(W[2]-W[1])*(h-20)/10}else wf=1+.1*Math.ceil(-V.wnd/2);
+const sf=P.S?(V.wet?(V.rwy==1?(ld?1.2:1.15):(ld?1.15:1.1)):1):V.rwy==1?(V.wet?1.15*(ld?1.2:1.15):1.15):(V.wet?(ld?1.15:1.1):1),fk=wf*sf,ro=g(0)*fk;
+return{zp,dv,wf,sf,m:mm,ml:m0,mh:m1,w:W,n:P.n,S:!!P.S,br:ld&&P.S?(sel?'Sans frein sur herbe':(V.brk?'Freinage modéré, « sans frein » ignoré sur piste en dur':'Freinage modéré')):'',roll:ro,tot:g(1)*fk,out:isNaN(ro)};
+}
+function perfUpd(A,r){
+const p=perfCalc(A,r);$('#pf').hidden=!p;if(!p)return;
+const R=x=>f(Math.round(x),0);
+$('#pfr').innerHTML=p.out?`<div class="v ko">Altitude pression ${f(p.zp,0)} ft : au-delà du tableau du manuel (8 000 ft maximum).</div>`:
+`${p.m>p.mh?'<div class="v ko">Masse supérieure à '+f(p.mh,0)+' kg : hors du tableau du manuel.</div>':''}<p class="mu">Masse au décollage ${f(p.m)} kg · altitude pression ${f(p.zp,0)} ft · ISA ${p.dv>=0?'+':''}${f(p.dv)} °C · coefficient vent ×${f(p.wf,2)} · piste ×${f(p.sf,2)}</p>
+<div class="tbl"><table><tr><th></th><th>Manuel</th><th>Majorée de 20 %</th></tr>
+<tr><td>Roulement</td><td>${R(p.roll)} m</td><td>${R(p.roll*1.2)} m</td></tr>
+<tr><td><b>Distance totale (passage 15 m)</b></td><td><b>${R(p.tot)} m</b></td><td><b>${R(p.tot*1.2)} m</b></td></tr></table></div>
+${p.m<p.ml?'<p class="mu">Masse inférieure à '+f(p.ml,0)+' kg : valeurs du tableau '+f(p.ml,0)+' kg utilisées (résultat majorant).</p>':''}
+<small>Interpolation linéaire du tableau du manuel. Vent de face : ×${p.w.join(' / ').replace(/\./g,',')} à 10 / 20 / 30 kt. Vent arrière : +10 % par tranche de 2 kt entamée. ${p.S?'Distances béton et herbe lues dans le manuel ; piste mouillée : dur +10 %, herbe +15 %.':'Piste en dur sèche : référence. Herbe sèche +15 %, dur mouillée +10 %, herbe mouillée +15 % de plus que l’herbe sèche.'} ${p.n||''}</small>`;
+}
+function perfLd(A,r){
+const p=perfCalc(A,r,1),e=$('#pfl');if(!p){e.innerHTML='';return}
+$('#brkL').hidden=!PERF[A.id].L.S;
+const R=x=>f(Math.round(x),0);
+e.innerHTML=p.out?`<div class="v ko">Altitude pression ${f(p.zp,0)} ft : au-delà du tableau du manuel (8 000 ft maximum).</div>`:
+`${p.m>p.mh?'<div class="v ko">Masse à l’atterrissage supérieure à '+f(p.mh,0)+' kg : hors du tableau, distances données pour '+f(p.mh,0)+' kg (donc sous-estimées).</div>':''}<p class="mu">Masse à l’atterrissage ${f(p.m)} kg${p.br?' ('+p.br+')':''} · altitude pression ${f(p.zp,0)} ft · ISA ${p.dv>=0?'+':''}${f(p.dv)} °C · coefficient vent ×${f(p.wf,2)} · piste ×${f(p.sf,2)}</p>
+<div class="tbl"><table><tr><th></th><th>Manuel</th><th>Majorée de 20 %</th></tr>
+<tr><td>Roulement</td><td>${R(p.roll)} m</td><td>${R(p.roll*1.2)} m</td></tr>
+<tr><td><b>Distance totale (passage 15 m)</b></td><td><b>${R(p.tot)} m</b></td><td><b>${R(p.tot*1.2)} m</b></td></tr></table></div>
+${p.m<p.ml?'<p class="mu">Masse inférieure à '+f(p.ml,0)+' kg : valeurs du tableau '+f(p.ml,0)+' kg utilisées (résultat majorant).</p>':''}
+<small>Volets 2e cran${p.S?'':', gaz réduits, piste en dur sèche et plane'}. Vent de face : ×${p.w.join(' / ').replace(/\./g,',')} à 10 / 20 / 30 kt ; vent arrière : +10 % par tranche de 2 kt entamée. ${p.S?'Piste mouillée : dur +15 %, herbe +20 %.':'Piste en dur sèche : référence. Herbe sèche +15 %, dur mouillée +15 %, herbe mouillée +20 % de plus que l’herbe sèche.'} ${p.n||''}</small>`;
+}
+const hmx=(r,q)=>{const m=Math.round(r.cpm?q/r.cpm:0);return Math.floor(m/60)+' h '+(m%60)+' min ('+f(q)+' L)'};
+function pdf(){
+const A=get(),s=st(A),r=calc(A,s),c=checks(A,s,r),ok=c.every(x=>x.ok),G=[23,116,74],Rd=[184,48,42],K=[20,32,43];
+const d=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),T=x=>String(x).replace(/[\u202f\u00a0]/g,' ').replace(/’/g,`'`).replace(/[−–]/g,'-');
+let y=15;
+const W=(t,sz=9,b=0,col=K)=>{d.setFont('helvetica',b?'bold':'normal');d.setFontSize(sz);d.setTextColor(...col);d.text(T(t),14,y);y+=sz*.42+1.9};
+const H=t=>{y+=1.5;W(t,10.5,1,[31,95,174])};
+const R=(a,b,c2,e,bd)=>{d.setFont('helvetica',bd?'bold':'normal');d.setFontSize(9);d.setTextColor(...K);d.text(T(a),14,y);[b,c2,e].forEach((v,i)=>{if(v!==undefined)d.text(T(v),[110,145,182][i],y,{align:'right'})});y+=4.8};
+W('Devis de masse et centrage',15,1);
+W(A.n+' - '+new Date().toLocaleDateString('fr-FR'),10);
+W(`Vol : ${f(V.dur,0)} min, ${f(V.nav,0)} aérodrome(s), ${V.night?'nuit':'jour'} - pesée du ${A.w||'?'}`);
+W(ok?'DEVIS CONFORME':'DEVIS NON CONFORME',12,1,ok?G:Rd);
+H('Charges et carburant embarqué');
+A.L.forEach((l,i)=>R(`${l[0]} (bras ${l[1]} m)`,f(s.load[i]||0)+' kg'));
+A.T.forEach((t,i)=>R(`${t[0]} (bras ${t[1]} m)`,f(s.fuel[i]||0)+' L'));
+H('Masse et centrage');
+R('','Masse (kg)','Bras (m)','Moment',1);
+R('Avion vide',f(A.m),f(A.a,3),f(A.m*A.a));
+R('Décollage',f(r.to.m),f(r.to.a,3),f(r.to.mo));
+R('Atterrissage',f(r.ld.m),f(r.ld.a,3),f(r.ld.mo));
+H('Contrôles');
+c.forEach(x=>W((x.ok?'OK : ':'NON : ')+x.t,9,!x.ok,x.ok?K:Rd));
+H('Carburant (litres)');
+R(`Destination (${f(V.dur,0)} min)`,f(r.trip));
+R(`Procédures (${f(V.nav,0)} x 10 min)`,f(r.proc));
+R(`Roulage (10 min${A.r?', '+A.r+' L/h':', 60 % de la croisière'})`,f(r.taxi));
+R(`Réserve finale (${V.night?45:30} min)`,f(r.res));
+R('Au bloc nécessaire',f(r.block),undefined,undefined,1);
+const q1=Math.max(0,r.L-A.u-r.taxi-r.proc);
+W('Restant à l’arrivée (réserve comprise) : '+hmx(r,Math.max(0,r.L-r.burn)));
+W('1 - Autonomie : carburant embarqué (-) inutilisable (-) roulage (-) procédures : '+hmx(r,q1));
+W('2 - Idem (-) réserve finale : '+hmx(r,Math.max(0,q1-r.res)));
+const pf=perfCalc(A,r);if(pf&&!pf.out){H('Performances (décollage et atterrissage)');W(`Altitude ${V.alt} ft, QNH ${V.qnh} hPa, ${V.tmp} °C (ISA ${pf.dv>=0?'+':''}${f(pf.dv)}), vent ${V.wnd} kt, piste ${V.rwy==1?'en herbe':'en dur'} ${V.wet?'mouillée':'sèche'}`);W(`Décollage ${Math.round(pf.m)} kg - Roulement : ${Math.round(pf.roll)} m - Distance totale (15 m) : ${Math.round(pf.tot)} m - majorée de 20 % : ${Math.round(pf.tot*1.2)} m`);const pl=perfCalc(A,r,1);W(`Atterrissage ${Math.round(pl.m)} kg - Roulement : ${Math.round(pl.roll)} m - Distance totale (15 m) : ${Math.round(pl.tot)} m - majorée de 20 % : ${Math.round(pl.tot*1.2)} m`)}
+if(y+98>290){d.addPage();y=15}
+H('Enveloppe de centrage');
+const cx=24,cw=168,ch=78,top=y+1,P=A.E,xs=[...P.map(e=>e[0]),r.to.a,r.ld.a],ys=[...P.map(e=>e[1]),r.to.m,r.ld.m];
+let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+const dx=(x1-x0)*.1||.1,dy=(y1-y0)*.1||10;x0-=dx;x1+=dx;y0-=dy;y1+=dy;
+const X=v=>cx+(v-x0)/(x1-x0)*cw,Y=v=>top+ch-(v-y0)/(y1-y0)*ch;
+d.setDrawColor(205,210,215);d.setLineWidth(.2);d.setFontSize(7);d.setFont('helvetica','normal');d.setTextColor(93,107,120);
+for(let i=0;i<=5;i++){const xv=x0+(x1-x0)*i/5,yv=y0+(y1-y0)*i/5;d.line(X(xv),top,X(xv),top+ch);d.line(cx,Y(yv),cx+cw,Y(yv));d.text(T(f(xv,2)),X(xv),top+ch+4,{align:'center'});d.text(T(f(yv,0)),cx-2,Y(yv)+1,{align:'right'})}
+d.text('Bras de levier (m)',cx+cw/2,top+ch+8.5,{align:'center'});d.text('Masse (kg)',9,top+ch/2,{angle:90,align:'center'});
+const pp=P.map(e=>[X(e[0]),Y(e[1])]);
+d.setDrawColor(31,95,174);d.setFillColor(222,232,246);d.setLineWidth(.5);
+d.lines(pp.slice(1).map((p,i)=>[p[0]-pp[i][0],p[1]-pp[i][1]]),pp[0][0],pp[0][1],[1,1],'FD',true);
+d.setDrawColor(120,130,140);d.setLineWidth(.3);d.line(X(r.to.a),Y(r.to.m),X(r.ld.a),Y(r.ld.m));
+const dot=(p,k,lab)=>{d.setFillColor(...(k?G:Rd));d.circle(X(p.a),Y(p.m),1.4,'F');d.setFont('helvetica','bold');d.setFontSize(8);d.setTextColor(...K);d.text(lab,X(p.a)+2.5,Y(p.m)+1)};
+dot(r.ld,inPoly(r.ld.a,r.ld.m,P)&&r.ld.m<=A.ml,'Att.');dot(r.to,inPoly(r.to.a,r.to.m,P)&&r.to.m<=A.mt,'Déc.');
+d.setFont('helvetica','normal');d.setFontSize(7);d.setTextColor(93,107,120);d.text('Aide à la préparation - vérifier avec le manuel de vol et la dernière pesée.',14,290);
+return d.output('arraybuffer')}
+$('#bPdf').onclick=async()=>{
+const g=$('#pm');g.textContent='';let dl=null;
+try{dl=window.claude&&await window.claude.use('downloads')}catch(e){}
+if(!dl||!window.jspdf){window.print();return}
+const A=get(),nm=A.n.replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'');
+try{await dl.save({filename:`devis-${nm}-${new Date().toISOString().slice(0,10)}.pdf`,data:pdf()})}catch(e){if(!e||e.code!=='declined')g.textContent=`Enregistrement impossible (${e&&(e.code||e.message)}). Utilise l’impression du navigateur.`}
+};
+$('#bClr').onclick=()=>{delete S[cur];renderAll()};
+renderAll();
+</script></body></html>
