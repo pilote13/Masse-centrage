@@ -1,0 +1,1 @@
+Mise en Garde : l'utilisation de cette application n'engage pas la responsabilité du créateur ; elle doit être utilisée pour information et ne peut se substituer au manuel de vol qui doit être absolument la seule référence
